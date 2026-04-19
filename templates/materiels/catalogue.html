@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">📦 Catalogue du matériel</h2>
+
+<div class="mb-3">
+  <a href="{% url 'catalogue' %}" class="btn btn-outline-secondary btn-sm">Tous</a>
+  {% for cat in categories %}
+    <a href="?categorie={{ cat.id }}" class="btn btn-outline-primary btn-sm">
+      {{ cat.libelle }}
+    </a>
+  {% endfor %}
+</div>
+
+<div class="row">
+  {% for materiel in materiels %}
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm">
+      {% if materiel.photo %}
+        <img src="{{ materiel.photo.url }}" class="card-img-top"
+             style="height:180px;object-fit:cover">
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ materiel.nom }}</h5>
+        <p class="text-muted small">{{ materiel.categorie }}</p>
+        <p class="card-text">{{ materiel.description|truncatewords:15 }}</p>
+        <span class="badge bg-success">Disponible</span>
+      </div>
+      <div class="card-footer">
+        <a href="#" class="btn btn-primary btn-sm w-100">
+          Emprunter
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <p class="text-muted">Aucun matériel disponible pour le moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}

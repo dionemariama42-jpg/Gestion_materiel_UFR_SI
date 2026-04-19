@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white text-center">
+        <h4>🔐 Connexion</h4>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-bold">Email universitaire</label>
+            <input type="email" name="email" class="form-control"
+                   placeholder="prenom.nom@ufr.edu.sn" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Mot de passe</label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Votre mot de passe" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            Se connecter
+          </button>
+        </form>
+        <p class="text-center mt-3">
+          Pas encore inscrit ?
+          <a href="{% url 'inscription' %}">Créer un compte</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

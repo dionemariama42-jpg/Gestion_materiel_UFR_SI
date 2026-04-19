@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">📋 Mes demandes d'emprunt</h2>
+
+<table class="table table-hover shadow-sm">
+  <thead class="table-primary">
+    <tr>
+      <th>Matériel</th>
+      <th>Date début</th>
+      <th>Date fin</th>
+      <th>Statut</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for demande in demandes %}
+    <tr>
+      <td>{{ demande.lignes.first.materiel.nom }}</td>
+      <td>{{ demande.date_debut }}</td>
+      <td>{{ demande.date_fin }}</td>
+      <td>
+        {% if demande.statut == 'approuvee' %}
+          <span class="badge bg-success">Approuvée</span>
+        {% elif demande.statut == 'en_attente' %}
+          <span class="badge bg-warning text-dark">En attente</span>
+        {% elif demande.statut == 'refusee' %}
+          <span class="badge bg-danger">Refusée</span>
+        {% elif demande.statut == 'en_cours' %}
+          <span class="badge bg-info">En cours</span>
+        {% else %}
+          <span class="badge bg-secondary">Restituée</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+      <tr>
+        <td colspan="4" class="text-center text-muted">
+          Aucune demande pour le moment.
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
