@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UFR SI — Gestion du matériel</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f172a;background:#fff;line-height:1.6;overflow-x:hidden}
+  a{text-decoration:none;color:inherit}
+  .container{max-width:1200px;margin:0 auto;padding:0 1.5rem}
+
+  /* Animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  .anim-fade-up{opacity:0;animation:fadeUp .7s ease forwards}
+  .anim-fade-in{opacity:0;animation:fadeIn .8s ease forwards}
+  .delay-1{animation-delay:.1s}
+  .delay-2{animation-delay:.2s}
+  .delay-3{animation-delay:.3s}
+  .delay-4{animation-delay:.4s}
+  .delay-5{animation-delay:.5s}
+  .delay-6{animation-delay:.6s}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0;transition:box-shadow .3s}
+  header.scrolled{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:.75rem}
+  .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1rem;transition:transform .3s}
+  .logo:hover{transform:rotate(5deg) scale(1.1)}
+  .brand p{font-size:.875rem;font-weight:700}
+  .brand small{font-size:.75rem;color:#64748b}
+  .nav-links{display:flex;align-items:center;gap:1rem;font-size:.875rem}
+  .nav-links a{color:#64748b;padding:.4rem .7rem;border-radius:8px;transition:all .2s}
+  .nav-links a:hover{color:#1e3a8a;background:#eff6ff}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.1rem;border-radius:8px;font-weight:500;font-size:.875rem;cursor:pointer;border:none;transition:all .25s}
+  .btn-primary{background:#1e3a8a;color:#fff}
+  .btn-primary:hover{background:#1e40af;transform:translateY(-2px);box-shadow:0 4px 12px rgba(30,58,138,.3)}
+  .btn-secondary{background:#f59e0b;color:#0f172a}
+  .btn-secondary:hover{background:#d97706;transform:translateY(-2px);box-shadow:0 4px 12px rgba(245,158,11,.3)}
+  .btn-outline{background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff}
+  .btn-outline:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+  .btn-admin{background:#7c3aed;color:#fff}
+  .btn-admin:hover{background:#6d28d9;transform:translateY(-2px);box-shadow:0 4px 12px rgba(124,58,237,.3)}
+  .btn-lg{padding:.8rem 1.75rem;font-size:1rem;border-radius:10px}
+
+  /* Hero */
+  .hero{position:relative;overflow:hidden;color:#fff;min-height:90vh;display:flex;align-items:center;background:linear-gradient(135deg,rgba(15,23,42,.88),rgba(30,58,138,.78)),url("{% static 'images/hero-ufr.jpg' %}") center/cover fixed}
+  .hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(37,99,235,.15),transparent 60%)}
+  .hero-inner{padding:5rem 0;position:relative;z-index:1}
+  .badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);padding:.35rem 1rem;border-radius:999px;font-size:.8rem;font-weight:500;margin-bottom:1.75rem;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15)}
+  .hero h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:800;margin-bottom:1.5rem;line-height:1.08;letter-spacing:-.02em}
+  .hero h1 span{color:#f59e0b}
+  .hero p{font-size:1.125rem;color:rgba(255,255,255,.82);margin-bottom:2.5rem;max-width:44rem;line-height:1.75}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:2.5rem;margin-top:3.5rem;padding-top:2.5rem;border-top:1px solid rgba(255,255,255,.12)}
+  .hstat .num{font-size:2rem;font-weight:700;line-height:1}
+  .hstat .lbl{font-size:.8rem;color:rgba(255,255,255,.6);margin-top:.25rem}
+
+  /* Scroll indicator */
+  .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(255,255,255,.5);font-size:.75rem;animation:float 2s ease-in-out infinite}
+  .scroll-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
+
+  /* Modules */
+  .section{padding:5rem 0}
+  .section-head{text-align:center;margin-bottom:3rem}
+  .section-head h2{font-size:clamp(1.75rem,3vw,2.5rem);font-weight:700;margin-bottom:.75rem}
+  .section-head p{color:#64748b;max-width:42rem;margin:0 auto}
+  .grid{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.75rem;transition:all .3s cubic-bezier(.34,1.56,.64,1);display:block;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#1e3a8a,#2563eb);opacity:0;transition:opacity .3s}
+  .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 20px 40px -12px rgba(30,58,138,.25);border-color:transparent}
+  .card:hover::before{opacity:1}
+  .card:hover .card-icon,.card:hover h3,.card:hover p{position:relative;color:#fff}
+  .card:hover .card-icon{background:rgba(255,255,255,.2)}
+  .card-icon{width:48px;height:48px;border-radius:10px;background:rgba(30,58,138,.08);color:#1e3a8a;display:grid;place-items:center;margin-bottom:1rem;font-size:1.4rem;position:relative;transition:all .3s}
+  .card h3{font-size:1.05rem;font-weight:600;margin-bottom:.5rem;position:relative;transition:color .3s}
+  .card p{font-size:.875rem;color:#64748b;position:relative;transition:color .3s;line-height:1.6}
+  .card-admin{border-color:#ede9fe;background:linear-gradient(135deg,#faf5ff,#fff)}
+  .card-admin .card-icon{background:#ede9fe;color:#7c3aed}
+  .card-admin::before{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+
+  /* About */
+  .about{background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+  .about-grid{display:grid;gap:3rem;grid-template-columns:1fr 1fr;align-items:center}
+  @media(max-width:768px){.about-grid{grid-template-columns:1fr}}
+  .about h2{font-size:2rem;font-weight:700;margin-bottom:1rem;line-height:1.2}
+  .about p{color:#64748b;margin-bottom:1rem;line-height:1.75}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .stat{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.5rem;transition:all .3s}
+  .stat:hover{transform:translateY(-3px);border-color:#bfdbfe;box-shadow:0 8px 20px rgba(30,58,138,.08)}
+  .stat .num{font-size:2rem;font-weight:700;color:#1e3a8a}
+  .stat .lbl{font-size:.875rem;color:#64748b;margin-top:.25rem}
+
+  /* CTA */
+  .hero{background:linear-gradient(135deg,rgba(15,23,42,.45),rgba(30,58,138,.40)),url("{% static 'images/hero-ufr.jpg' %}") center/cover fixed}
+  .cta::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse,rgba(255,255,255,.04) 0%,transparent 60%);animation:float 6s ease-in-out infinite}
+  .cta h2{font-size:2rem;font-weight:700;margin-bottom:.75rem;position:relative}
+  .cta p{color:rgba(255,255,255,.82);margin-bottom:2rem;font-size:1.05rem;position:relative}
+
+  /* Footer */
+  footer{border-top:1px solid #e2e8f0;background:#f8fafc}
+  .foot{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;padding:2rem 0;font-size:.875rem;color:#64748b}
+  .foot-links{display:flex;gap:1.5rem;align-items:center}
+  .foot-links a{transition:color .2s}
+  .foot-links a:hover{color:#1e3a8a}
+
+  @media(max-width:768px){
+    .nav-links{display:none}
+    .hero-stats{gap:1.5rem}
+    .grid{grid-template-columns:1fr 1fr}
+    .about-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header id="mainHeader">
+  <div class="container nav">
+    <div class="brand">
+      <div class="logo">SI</div>
+      <div>
+        <p>UFR Sciences de l'Ingénieur</p>
+        <small>Université Iba Der Thiam de Thiès</small>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="#modules">Modules</a>
+      <a href="#apropos">À propos</a>
+      <a href="{% url 'chatbot:chat_page' %}">💬 Assistant IA</a>
+      {% if request.user.is_authenticated %}
+        {% if request.user.is_superuser or request.user.role == 'admin' %}
+          <a href="/dashboard/" class="btn btn-admin">⚙️ Administration</a>
+        {% endif %}
+        <a href="/materiels/" class="btn btn-primary">📦 Catalogue</a>
+      {% else %}
+        <a href="/auth/inscription/" class="btn" style="border:1px solid #e2e8f0;">📝 Inscription</a>
+        <a href="/auth/connexion/" class="btn btn-primary">🔐 Connexion</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <span class="badge anim-fade-up delay-1">🎓 Université Iba Der Thiam de Thiès</span>
+    <h1 class="anim-fade-up delay-2">Plateforme de gestion<br>du matériel de <span>l'UFR SI</span></h1>
+    <p class="anim-fade-up delay-3">Cataloguez, empruntez et suivez le matériel pédagogique en toute simplicité. Une interface unique pour étudiants, enseignants et administrateurs.</p>
+    <div class="hero-actions anim-fade-up delay-4">
+      {% if request.user.is_authenticated %}
+        <a href="/materiels/" class="btn btn-secondary btn-lg">📦 Voir le catalogue</a>
+        <a href="/emprunts/mes-demandes/" class="btn btn-outline btn-lg">📋 Mes emprunts</a>
+      {% if request.user.is_superuser or request.user.role == 'admin' %}
+          <a href="/dashboard/" class="btn btn-admin">⚙️ Administration</a>
+      {% endif %}
+      {% else %}
+        <a href="/auth/inscription/" class="btn btn-outline btn-lg">📝 S'inscrire</a>
+        <a href="/auth/connexion/" class="btn btn-secondary btn-lg">🔐 Se connecter</a>
+      {% endif %}
+      <a href="{% url 'chatbot:chat_page' %}" class="btn btn-outline btn-lg">💬 Assistant IA</a>
+    </div>
+    <div class="hero-stats anim-fade-up delay-5">
+      <div class="hstat"><div class="num">730+</div><div class="lbl">Équipements</div></div>
+      <div class="hstat"><div class="num">5</div><div class="lbl">Laboratoires</div></div>
+      <div class="hstat"><div class="num">24/7</div><div class="lbl">Accès en ligne</div></div>
+      <div class="hstat"><div class="num">100%</div><div class="lbl">Gratuit</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Défiler</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<section id="modules" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Modules de la plateforme</h2>
+      <p>Tous les outils nécessaires à la gestion quotidienne du matériel de l'UFR.</p>
+    </div>
+    <div class="grid">
+      <a href="/materiels/" class="card anim-fade-up delay-1">
+        <div class="card-icon">📦</div>
+        <h3>Catalogue matériel</h3>
+        <p>Consultez l'ensemble du matériel disponible à l'UFR.</p>
+      </a>
+      <a href="/emprunts/mes-demandes/" class="card anim-fade-up delay-2">
+        <div class="card-icon">📋</div>
+        <h3>Emprunts</h3>
+        <p>Gérez les demandes et retours d'emprunts.</p>
+      </a>
+      <a href="/dashboard/" class="card anim-fade-up delay-3">
+        <div class="card-icon">📊</div>
+        <h3>Tableau de bord</h3>
+        <p>Suivez l'activité en temps réel.</p>
+      </a>
+      <a href="{% url 'chatbot:chat_page' %}" class="card anim-fade-up delay-4">
+        <div class="card-icon">🤖</div>
+        <h3>Assistant IA</h3>
+        <p>Posez vos questions sur le matériel 24h/24.</p>
+      </a>
+      {% if request.user.is_superuser or request.user.role == 'admin' %}
+      <a href="/admin/" class="card card-admin anim-fade-up delay-5">
+        <div class="card-icon">⚙️</div>
+        <h3>Administration</h3>
+        <p>Gérez les utilisateurs, matériels et emprunts.</p>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section id="apropos" class="about section">
+  <div class="container about-grid">
+    <div class="anim-fade-up delay-1">
+      <h2>Une UFR, un outil unique</h2>
+      <p>La plateforme centralise la gestion du parc matériel de l'UFR Sciences de l'Ingénieur : équipements de topographie, géophysique, géotechnique et génie civil.</p>
+      <p>Réduisez les pertes, accélérez les emprunts et offrez une meilleure visibilité à toute la communauté universitaire.</p>
+      <a href="/auth/connexion/" class="btn btn-primary" style="margin-top:1rem;">🔐 Accéder à la plateforme</a>
+    </div>
+    <div class="stats anim-fade-up delay-2">
+      <div class="stat"><div class="num">730+</div><div class="lbl">Équipements recensés</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">Laboratoires</div></div>
+      <div class="stat"><div class="num">98%</div><div class="lbl">Disponibilité</div></div>
+      <div class="stat"><div class="num">24/7</div><div class="lbl">Accès en ligne</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2 class="anim-fade-up delay-1">🤖 Besoin d'aide sur le matériel ?</h2>
+    <p class="anim-fade-up delay-2">Notre assistant IA répond à vos questions sur l'utilisation, la calibration et le transport du matériel — disponible 24h/24.</p>
+    <a href="{% url 'chatbot:chat_page' %}" class="btn btn-secondary btn-lg anim-fade-up delay-3">💬 Démarrer une conversation</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot">
+    <p>© 2026 UFR Sciences de l'Ingénieur — Université Iba Der Thiam de Thiès</p>
+    <div class="foot-links">
+      <a href="{% url 'chatbot:chat_page' %}">💬 Assistant IA</a>
+      <a href="/auth/connexion/">🔐 Connexion</a>
+      {% if request.user.is_superuser or request.user.role == 'admin' %}
+        <a href="/dashboard/" class="btn btn-admin">⚙️ Administration</a>
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Header shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 10);
+  });
+
+  // Intersection Observer pour animations au scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animationPlayState = 'running';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.anim-fade-up').forEach(el => {
+    el.style.animationPlayState = 'paused';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

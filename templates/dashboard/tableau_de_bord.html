@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+  .dash-header h2 { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0; }
+  .dash-date { font-size: .875rem; color: #64748b; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card { background: white; border-radius: 14px; padding: 1.25rem; border: 1px solid #e2e8f0; transition: all .2s; }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .stat-card .icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: .75rem; }
+  .stat-card .num { font-size: 1.75rem; font-weight: 700; line-height: 1; margin-bottom: .25rem; }
+  .stat-card .lbl { font-size: .8rem; color: #64748b; }
+  .ic-warning { background: #fef9c3; }
+  .ic-success { background: #dcfce7; }
+  .ic-danger { background: #fee2e2; }
+  .ic-blue { background: #dbeafe; }
+  .ic-purple { background: #ede9fe; }
+  .ic-teal { background: #ccfbf1; }
+  .num-warning { color: #d97706; }
+  .num-success { color: #16a34a; }
+  .num-danger { color: #dc2626; }
+  .num-blue { color: #1e3a8a; }
+  .num-purple { color: #7c3aed; }
+  .num-teal { color: #0f766e; }
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  @media(max-width:768px) { .charts-grid { grid-template-columns: 1fr; } }
+  .panel { background: white; border-radius: 14px; border: 1px solid #e2e8f0; overflow: hidden; margin-bottom: 1.5rem; }
+  .panel-header { padding: 1rem 1.25rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+  .panel-header h5 { font-size: .95rem; font-weight: 600; color: #0f172a; margin: 0; }
+  .panel-body { padding: 1.25rem; }
+  .chart-wrap { position: relative; height: 220px; }
+  .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .quick-link { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; text-align: center; text-decoration: none; color: #0f172a; transition: all .2s; display: block; }
+  .quick-link:hover { background: #1e3a8a; color: white; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(30,58,138,.2); }
+  .quick-link .ql-icon { font-size: 1.5rem; margin-bottom: .5rem; }
+  .quick-link .ql-label { font-size: .8rem; font-weight: 500; }
+  .alert-retard { background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  .alert-retard h5 { color: #991b1b; font-size: .95rem; font-weight: 600; margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
+  table.dash-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  table.dash-table th { padding: .6rem .75rem; text-align: left; font-size: .75rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .05em; background: #f8fafc; }
+  table.dash-table td { padding: .65rem .75rem; border-top: 1px solid #f1f5f9; vertical-align: middle; }
+  table.dash-table tr:hover td { background: #f8fafc; }
+  .badge-statut { font-size: .75rem; padding: .25rem .7rem; border-radius: 999px; font-weight: 500; }
+  .b-attente { background: #fef9c3; color: #854d0e; }
+  .b-approuvee { background: #dcfce7; color: #166534; }
+  .b-refusee { background: #fee2e2; color: #991b1b; }
+  .b-restituee { background: #f1f5f9; color: #475569; }
+  .b-encours { background: #dbeafe; color: #1e40af; }
+  .btn-sm-action { font-size: .75rem; padding: .3rem .7rem; border-radius: 6px; border: 1px solid #e2e8f0; background: white; color: #1e3a8a; text-decoration: none; transition: all .15s; }
+  .btn-sm-action:hover { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+  .progress-bar-wrap { background: #f1f5f9; border-radius: 999px; height: 6px; margin-top: 4px; }
+  .progress-bar-fill { height: 6px; border-radius: 999px; background: #1e3a8a; }
+</style>
+
+<!-- Header -->
+<div class="dash-header">
+  <div>
+    <h2>📊 Tableau de bord administrateur</h2>
+    <span class="dash-date">{{ aujourd_hui|date:"l d F Y" }}</span>
+  </div>
+  <div style="display:flex;gap:.75rem;">
+    <a href="{% url 'export_excel' %}" class="btn btn-success btn-sm">📥 Export Excel</a>
+    <a href="{% url 'export_pdf' %}" class="btn btn-danger btn-sm">📄 Export PDF</a>
+    <a href="{% url 'rapports' %}" class="btn btn-outline-primary btn-sm">📋 Rapports</a>
+  </div>
+</div>
+
+<!-- Alerte retards -->
+{% if demandes_en_retard %}
+<div class="alert-retard">
+  <h5>⚠️ {{ demandes_en_retard.count }} demande(s) en retard</h5>
+  <table class="dash-table">
+    <thead><tr><th>Étudiant</th><th>Matériel</th><th>Date fin</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in demandes_en_retard %}
+      <tr>
+        <td><strong>{{ d.utilisateur.get_full_name }}</strong></td>
+        <td>{{ d.lignes.first.materiel.nom }}</td>
+        <td style="color:#dc2626;">{{ d.date_fin|date:"d/m/Y" }}</td>
+        <td style="display:flex;gap:.5rem;">
+          <a href="{% url 'signaler_infraction' d.pk %}" class="btn-sm-action" style="color:#d97706;border-color:#fde68a;">⚠️ Infraction</a>
+          <a href="{% url 'valider_demande' d.pk %}" class="btn-sm-action">👁️ Voir</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Statistiques principales -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="icon ic-warning">⏳</div>
+    <div class="num num-warning">{{ en_attente }}</div>
+    <div class="lbl">En attente</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon ic-success">✅</div>
+    <div class="num num-success">{{ approuvees }}</div>
+    <div class="lbl">Approuvées</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon ic-danger">🚨</div>
+    <div class="num num-danger">{{ demandes_en_retard.count }}</div>
+    <div class="lbl">En retard</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon ic-blue">👥</div>
+    <div class="num num-blue">{{ total_etudiants }}</div>
+    <div class="lbl">Étudiants</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon ic-purple">📦</div>
+    <div class="num num-purple">{{ total_materiels }}</div>
+    <div class="lbl">Total matériels</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon ic-teal">🟢</div>
+    <div class="num num-teal">{{ materiels_dispo }}</div>
+    <div class="lbl">Disponibles</div>
+  </div>
+</div>
+
+<!-- Graphiques -->
+<div class="charts-grid">
+  <!-- Graphique Demandes -->
+  <div class="panel">
+    <div class="panel-header">
+      <h5>📋 Statut des demandes</h5>
+    </div>
+    <div class="panel-body">
+      <div class="chart-wrap">
+        <canvas id="chartDemandes"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphique Matériels -->
+  <div class="panel">
+    <div class="panel-header">
+      <h5>📦 État des matériels</h5>
+    </div>
+    <div class="panel-body">
+      <div class="chart-wrap">
+        <canvas id="chartMateriels"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Inventaire top matériels -->
+<div class="panel">
+  <div class="panel-header">
+    <h5>🏆 Top matériels par quantité</h5>
+    <a href="{% url 'liste_materiels' %}" class="btn-sm-action">Voir tout →</a>
+  </div>
+  <div class="panel-body" style="padding:0;">
+    <table class="dash-table">
+      <thead><tr><th>Matériel</th><th>Quantité</th><th>Répartition</th></tr></thead>
+      <tbody>
+        {% for stat in stats_materiels %}
+        <tr>
+          <td>{{ stat.nom }}</td>
+          <td><span style="font-weight:600;color:#1e3a8a;">{{ stat.total }}</span></td>
+          <td style="width:200px;">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width:{% widthratio stat.total total_materiels 100 %}%"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Liens rapides -->
+<div class="quick-links">
+  <a href="{% url 'liste_demandes' %}" class="quick-link">
+    <div class="ql-icon">📋</div>
+    <div class="ql-label">Toutes les demandes</div>
+  </a>
+  <a href="{% url 'liste_demandes' %}?statut=en_attente" class="quick-link">
+    <div class="ql-icon">⏳</div>
+    <div class="ql-label">Demandes en attente</div>
+  </a>
+  <a href="{% url 'liste_etudiants' %}" class="quick-link">
+    <div class="ql-icon">👥</div>
+    <div class="ql-label">Gérer étudiants</div>
+  </a>
+  <a href="{% url 'liste_materiels' %}" class="quick-link">
+    <div class="ql-icon">📦</div>
+    <div class="ql-label">Gérer matériels</div>
+  </a>
+  <a href="{% url 'liste_categories' %}" class="quick-link">
+    <div class="ql-icon">🗂️</div>
+    <div class="ql-label">Catégories</div>
+  </a>
+  <a href="{% url 'rapports' %}" class="quick-link">
+    <div class="ql-icon">📊</div>
+    <div class="ql-label">Rapports</div>
+  </a>
+</div>
+
+<!-- Dernières demandes -->
+<div class="panel">
+  <div class="panel-header">
+    <h5>🕐 Dernières demandes</h5>
+    <a href="{% url 'liste_demandes' %}" class="btn-sm-action">Voir tout →</a>
+  </div>
+  <table class="dash-table">
+    <thead>
+      <tr><th>Étudiant</th><th>Matériel</th><th>Date</th><th>Statut</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for demande in dernieres_demandes %}
+      <tr>
+        <td><strong>{{ demande.utilisateur.get_full_name }}</strong></td>
+        <td>{{ demande.lignes.first.materiel.nom|default:"—" }}</td>
+        <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+        <td>
+          {% if demande.statut == 'en_attente' %}
+            <span class="badge-statut b-attente">⏳ En attente</span>
+          {% elif demande.statut == 'approuvee' %}
+            <span class="badge-statut b-approuvee">✅ Approuvée</span>
+          {% elif demande.statut == 'refusee' %}
+            <span class="badge-statut b-refusee">❌ Refusée</span>
+          {% elif demande.statut == 'restituee' %}
+            <span class="badge-statut b-restituee">📦 Restituée</span>
+          {% elif demande.statut == 'en_cours' %}
+            <span class="badge-statut b-encours">🔄 En cours</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'valider_demande' demande.pk %}" class="btn-sm-action">👁️ Voir</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Graphique Demandes
+  new Chart(document.getElementById('chartDemandes'), {
+    type: 'doughnut',
+    data: {
+      labels: ['En attente', 'Approuvées', 'Refusées', 'En retard', 'Restituées'],
+      datasets: [{
+        data: [
+          {{ en_attente }},
+          {{ approuvees }},
+          {{ refusees }},
+          {{ demandes_en_retard.count }},
+          {{ total_demandes }} - {{ en_attente }} - {{ approuvees }} - {{ refusees }}
+        ],
+        backgroundColor: ['#fbbf24','#22c55e','#ef4444','#f97316','#94a3b8'],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // Graphique Matériels
+  new Chart(document.getElementById('chartMateriels'), {
+    type: 'bar',
+    data: {
+      labels: ['Disponibles', 'Empruntés', 'Maintenance'],
+      datasets: [{
+        label: 'Matériels',
+        data: [
+          {{ materiels_dispo }},
+          {{ total_materiels }} - {{ materiels_dispo }},
+          0
+        ],
+        backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b'],
+        borderRadius: 8,
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

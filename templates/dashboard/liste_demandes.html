@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Toutes les demandes</h2>
+  <a href="{% url 'tableau_de_bord' %}" class="btn btn-outline-secondary">
+    Retour
+  </a>
+</div>
+
+<!-- Filtres -->
+<div class="mb-3">
+  <a href="{% url 'liste_demandes' %}"
+     class="btn btn-sm {% if not statut %}btn-primary{% else %}btn-outline-primary{% endif %} me-1">
+    Toutes
+  </a>
+  <a href="?statut=en_attente"
+     class="btn btn-sm {% if statut == 'en_attente' %}btn-warning{% else %}btn-outline-warning{% endif %} me-1">
+    En attente
+  </a>
+  <a href="?statut=approuvee"
+     class="btn btn-sm {% if statut == 'approuvee' %}btn-success{% else %}btn-outline-success{% endif %} me-1">
+    Approuvées
+  </a>
+  <a href="?statut=refusee"
+     class="btn btn-sm {% if statut == 'refusee' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+    Refusées
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Étudiant</th>
+          <th>Matériel</th>
+          <th>Période</th>
+          <th>Statut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for demande in demandes %}
+        <tr>
+          <td>{{ demande.pk }}</td>
+          <td>{{ demande.utilisateur.get_full_name }}</td>
+          <td>{{ demande.lignes.first.materiel.nom }}</td>
+          <td>
+            {{ demande.date_debut }} →
+            {{ demande.date_fin }}
+          </td>
+          <td>
+            {% if demande.statut == 'en_attente' %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% elif demande.statut == 'approuvee' %}
+              <span class="badge bg-success">Approuvée</span>
+            {% elif demande.statut == 'refusee' %}
+              <span class="badge bg-danger">Refusée</span>
+            {% elif demande.statut == 'en_cours' %}
+              <span class="badge bg-info">En cours</span>
+            {% else %}
+              <span class="badge bg-secondary">Restituée</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'valider_demande' demande.pk %}"
+               class="btn btn-sm btn-outline-primary">
+              Traiter
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              Aucune demande trouvée
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

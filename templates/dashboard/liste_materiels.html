@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion du materiel</h2>
+    <a href="{% url 'ajouter_materiel' %}" class="btn btn-primary">+ Ajouter un materiel</a>
+</div>
+
+<!-- Barre de recherche -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ recherche }}"
+                       class="form-control"
+                       placeholder="Rechercher par nom...">
+            </div>
+            <div class="col-md-3">
+                <select name="etat" class="form-select">
+                    <option value="">-- Tous les etats --</option>
+                    <option value="disponible" {% if etat_filtre == 'disponible' %}selected{% endif %}>Disponible</option>
+                    <option value="emprunte" {% if etat_filtre == 'emprunte' %}selected{% endif %}>Emprunte</option>
+                    <option value="maintenance" {% if etat_filtre == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'liste_materiels' %}" class="btn btn-outline-secondary w-100">Reinitialiser</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Nombre de resultats -->
+<p class="text-muted mb-2">{{ materiels.count }} materiel(s) trouve(s)</p>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Photo</th>
+                    <th>Nom</th>
+                    <th>Categorie</th>
+                    <th>N Serie</th>
+                    <th>Etat</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in materiels %}
+                <tr>
+                    <td>
+                        {% if m.photo %}
+                            <img src="{{ m.photo.url }}" width="50" height="50"
+                                 style="object-fit:cover; border-radius:6px;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="width:50px;height:50px;border-radius:6px;">
+                                <span>--</span>
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ m.nom }}</strong></td>
+                    <td>{{ m.categorie }}</td>
+                    <td>{{ m.numero_serie }}</td>
+                    <td>
+                        {% if m.etat == 'disponible' %}
+                            <span class="badge bg-success">Disponible</span>
+                        {% elif m.etat == 'emprunte' %}
+                            <span class="badge bg-warning text-dark">Emprunte</span>
+                        {% else %}
+                            <span class="badge bg-danger">Maintenance</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'modifier_materiel' m.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <a href="{% url 'supprimer_materiel' m.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Aucun materiel trouve.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .form-card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; padding: 2rem; max-width: 700px; margin: 0 auto; }
+  .form-card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label { display: block; font-size: .875rem; font-weight: 500; color: #374151; margin-bottom: .5rem; }
+  .form-group select, .form-group textarea, .form-group input { width: 100%; padding: .6rem .9rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: .875rem; transition: border .2s; }
+  .form-group select:focus, .form-group textarea:focus, .form-group input:focus { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30,58,138,.1); }
+  .form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn-submit { padding: .7rem 1.5rem; background: #1e3a8a; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all .2s; }
+  .btn-submit:hover { background: #1e40af; }
+  .btn-cancel { padding: .7rem 1.5rem; background: white; color: #64748b; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; font-weight: 500; }
+</style>
+
+<div class="form-card">
+  <h2>🔧 {{ titre }}</h2>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Matériel concerné *</label>
+      <select name="materiel" required>
+        <option value="">-- Sélectionner un matériel --</option>
+        {% for m in materiels %}
+          <option value="{{ m.pk }}">{{ m.nom }} ({{ m.numero_serie }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Type de maintenance *</label>
+      <select name="type_maintenance" required>
+        <option value="panne">🔴 Panne</option>
+        <option value="reparation">🔧 Réparation</option>
+        <option value="revision">🔄 Révision périodique</option>
+        <option value="nettoyage">🧹 Nettoyage</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Description du problème *</label>
+      <textarea name="description" rows="4" required placeholder="Décrivez le problème observé..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Technicien responsable</label>
+      <input type="text" name="technicien" placeholder="Nom du technicien (optionnel)">
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-submit">🔧 Signaler la maintenance</button>
+      <a href="{% url 'liste_maintenances' %}" class="btn-cancel">Annuler</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

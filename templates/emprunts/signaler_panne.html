@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-warning text-dark">
+        <h4>Signaler une panne</h4>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-bold">Materiel concerne</label>
+            <select name="materiel_id" class="form-select" required>
+              <option value="">-- Choisir le materiel --</option>
+              {% for m in materiels %}
+                <option value="{{ m.pk }}">{{ m.nom }} - {{ m.numero_serie }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Description du probleme</label>
+            <textarea name="description" class="form-control" rows="4"
+                      placeholder="Decrivez le probleme observe..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-warning w-100 fw-bold">
+            Signaler la panne
+          </button>
+          <a href="{% url 'catalogue' %}" class="btn btn-outline-secondary w-100 mt-2">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

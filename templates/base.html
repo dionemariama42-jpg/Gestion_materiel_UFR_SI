@@ -3,19 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UFR - Gestion Matériel</title>
+  <title>UFR - Gestion Materiel</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 
   <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="#">🔭 UFR Matériel</a>
+      <a class="navbar-brand fw-bold" href="/">UFR Materiel</a>
       <div class="ms-auto d-flex gap-2">
         {% if user.is_authenticated %}
-          <span class="text-white my-auto">👤 {{ user.first_name }}</span>
-          <a href="{% url 'mes_demandes' %}" class="btn btn-outline-light btn-sm">Mes demandes</a>
-          <a href="{% url 'deconnexion' %}" class="btn btn-light btn-sm">Déconnexion</a>
+          <a href="{% url 'profil' %}" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2">
+            <div style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">
+              {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+            </div>
+            {{ user.first_name }}
+          </a>
+          {% if user.is_superuser or user.role == 'admin' %}
+            <a href="{% url 'tableau_de_bord' %}" class="btn btn-warning btn-sm">Tableau de bord</a>
+            <a href="{% url 'liste_demandes' %}" class="btn btn-outline-light btn-sm">Demandes</a>
+            <a href="{% url 'mes_notifications' %}" class="btn btn-outline-light btn-sm position-relative">
+              Notifications
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">!</span>
+            </a>
+            <a href="/admin/" class="btn btn-sm" style="background:#7c3aed;color:#fff;">Admin</a>
+          {% else %}
+            <a href="{% url 'mes_demandes' %}" class="btn btn-outline-light btn-sm">Mes demandes</a>
+            <a href="{% url 'mes_notifications' %}" class="btn btn-outline-light btn-sm position-relative">
+              Notifications
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">!</span>
+            </a>
+            <a href="{% url 'signaler_panne_etudiant' %}" class="btn btn-warning btn-sm">Signaler panne</a>
+          {% endif %}
+          <a href="{% url 'deconnexion' %}" class="btn btn-light btn-sm">Deconnexion</a>
         {% else %}
           <a href="{% url 'connexion' %}" class="btn btn-outline-light btn-sm">Connexion</a>
           <a href="{% url 'inscription' %}" class="btn btn-light btn-sm">Inscription</a>

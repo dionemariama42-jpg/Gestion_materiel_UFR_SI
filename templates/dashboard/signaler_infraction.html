@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h3 class="mb-4">⚠️ Signaler une infraction</h3>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <p><strong>Étudiant :</strong> {{ etudiant.get_full_name }}</p>
+        <p><strong>Email :</strong> {{ etudiant.email }}</p>
+        <p><strong>Infractions actuelles :</strong>
+          <span class="badge {% if etudiant.nombre_infractions >= 2 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+            {{ etudiant.nombre_infractions }} / 3
+          </span>
+        </p>
+        {% if etudiant.est_bloque %}
+          <div class="alert alert-danger">
+            Ce compte est déjà bloqué !
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-bold">Type d'infraction</label>
+            <select name="type_infraction" class="form-control">
+              <option value="cache">Matériel caché</option>
+              <option value="perdu">Matériel perdu</option>
+              <option value="abime">Matériel abîmé</option>
+              <option value="retard">Retard de restitution</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Description</label>
+            <textarea name="description" class="form-control" rows="3"
+                      placeholder="Décrivez l'infraction..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-warning w-100">
+            ⚠️ Enregistrer l'infraction
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

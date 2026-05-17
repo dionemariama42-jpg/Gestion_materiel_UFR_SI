@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{% url 'catalogue' %}" class="btn btn-outline-secondary btn-sm">
+    ← Retour au catalogue
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">📋 Demande d'emprunt — {{ materiel.nom }}</h4>
+      </div>
+      <div class="card-body">
+
+        <!-- Info matériel -->
+        <div class="alert alert-info d-flex align-items-center gap-3 mb-4">
+          {% if materiel.photo %}
+            <img src="{{ materiel.photo.url }}"
+                 style="width:60px; height:60px; object-fit:cover; border-radius:8px;">
+          {% else %}
+            <span style="font-size:40px;">🔭</span>
+          {% endif %}
+          <div>
+            <strong>{{ materiel.nom }}</strong><br>
+            <small class="text-muted">N° série : {{ materiel.numero_serie }}</small>
+          </div>
+        </div>
+
+        <form method="POST">
+          {% csrf_token %}
+
+          <h5 class="mb-3">📅 Période d'emprunt</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Date de début</label>
+              {{ demande_form.date_debut }}
+              {% if demande_form.date_debut.errors %}
+                <div class="text-danger small">{{ demande_form.date_debut.errors }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Date de fin</label>
+              {{ demande_form.date_fin }}
+              {% if demande_form.date_fin.errors %}
+                <div class="text-danger small">{{ demande_form.date_fin.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <h5 class="mb-3">📍 Emplacement d'utilisation</h5>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Libellé du lieu</label>
+            {{ emplacement_form.libelle }}
+            {% if emplacement_form.libelle.errors %}
+              <div class="text-danger small">{{ emplacement_form.libelle.errors }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Adresse</label>
+            {{ emplacement_form.adresse }}
+            {% if emplacement_form.adresse.errors %}
+              <div class="text-danger small">{{ emplacement_form.adresse.errors }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Carte interactive Leaflet -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">📌 Sélectionnez l'emplacement sur la carte</label>
+            <div id="map" style="height:300px; border-radius:10px; border:1px solid #dee2e6;"></div>
+            <small class="text-muted">Cliquez sur la carte pour définir les coordonnées GPS</small>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Latitude</label>
+              {{ emplacement_form.latitude }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Longitude</label>
+              {{ emplacement_form.longitude }}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">Motif (optionnel)</label>
+            {{ demande_form.motif }}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 btn-lg">
+            ✅ Soumettre la demande
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  var map = L.map('map').setView([14.7167, -17.4677], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  var marker;
+  map.on('click', function(e) {
+    var lat = e.latlng.lat.toFixed(6);
+    var lng = e.latlng.lng.toFixed(6);
+
+    document.getElementById('id_latitude').value  = lat;
+    document.getElementById('id_longitude').value = lng;
+
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lng]).addTo(map)
+      .bindPopup('📍 Emplacement sélectionné<br>Lat: ' + lat + '<br>Lng: ' + lng)
+      .openPopup();
+  });
+</script>
+
+{% endblock %}

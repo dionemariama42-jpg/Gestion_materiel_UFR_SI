@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>📋 Mes demandes d'emprunt</h2>
+  <a href="{% url 'catalogue' %}" class="btn btn-primary btn-sm">
+    + Nouvelle demande
+  </a>
+</div>
+
+{% if demandes %}
+  <div class="row g-3">
+    {% for demande in demandes %}
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h5 class="card-title mb-1">
+                Demande #{{ demande.pk }}
+              </h5>
+              <p class="text-muted small mb-1">
+                📅 Du <strong>{{ demande.date_debut }}</strong>
+                au <strong>{{ demande.date_fin }}</strong>
+              </p>
+              <p class="text-muted small mb-2">
+                🕐 Soumise le {{ demande.date_demande|date:"d/m/Y à H:i" }}
+              </p>
+
+              <!-- Matériels demandés -->
+              {% for ligne in demande.lignes.all %}
+                <span class="badge bg-light text-dark border me-1">
+                  🔭 {{ ligne.materiel.nom }}
+                </span>
+              {% endfor %}
+            </div>
+
+            <!-- Statut -->
+            <div class="text-end">
+              {% if demande.statut == 'en_attente' %}
+                <span class="badge bg-warning text-dark fs-6">⏳ En attente</span>
+              {% elif demande.statut == 'approuvee' %}
+                <span class="badge bg-success fs-6">✅ Approuvée</span>
+              {% elif demande.statut == 'refusee' %}
+                <span class="badge bg-danger fs-6">❌ Refusée</span>
+              {% elif demande.statut == 'en_cours' %}
+                <span class="badge bg-primary fs-6">🔄 En cours</span>
+              {% elif demande.statut == 'restituee' %}
+                <span class="badge bg-secondary fs-6">📦 Restituée</span>
+              {% endif %}
+
+              <div class="mt-2">
+                <a href="{% url 'detail_demande' demande.pk %}"
+                   class="btn btn-outline-primary btn-sm">
+                  Voir détails →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {% if demande.motif %}
+            <hr class="my-2">
+            <p class="small text-muted mb-0">
+              💬 Motif : {{ demande.motif }}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="text-center py-5">
+    <div style="font-size:80px;">📭</div>
+    <h4 class="text-muted mt-3">Aucune demande pour le moment</h4>
+    <p class="text-muted">Consultez le catalogue pour emprunter du matériel</p>
+    <a href="{% url 'catalogue' %}" class="btn btn-primary mt-2">
+      📦 Voir le catalogue
+    </a>
+  </div>
+{% endif %}
+
+{% endblock %}

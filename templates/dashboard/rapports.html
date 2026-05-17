@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .rap-header { margin-bottom: 2rem; }
+  .rap-header h2 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+  .rap-header p { color: #64748b; font-size: .9rem; }
+  .section-title { font-size: 1rem; font-weight: 600; color: #1e3a8a; margin: 2rem 0 1rem; padding-bottom: .5rem; border-bottom: 2px solid #e2e8f0; }
+  .rap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  .rap-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.5rem; text-align: center; transition: all .2s; }
+  .rap-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .rap-card .icon { font-size: 2rem; margin-bottom: .75rem; }
+  .rap-card h5 { font-size: .95rem; font-weight: 600; margin-bottom: .5rem; }
+  .rap-card p { font-size: .8rem; color: #64748b; margin-bottom: 1rem; line-height: 1.5; }
+  .rap-card .count { font-size: 1.5rem; font-weight: 700; margin-bottom: .75rem; }
+  .btn-rap { display: block; padding: .6rem 1rem; border-radius: 8px; font-size: .875rem; font-weight: 500; text-decoration: none; transition: all .2s; border: none; cursor: pointer; width: 100%; text-align: center; }
+  .btn-green { background: #16a34a; color: white; }
+  .btn-green:hover { background: #15803d; color: white; }
+  .btn-red { background: #dc2626; color: white; }
+  .btn-red:hover { background: #b91c1c; color: white; }
+  .btn-blue { background: #1e3a8a; color: white; }
+  .btn-blue:hover { background: #1e40af; color: white; }
+  .btn-purple { background: #7c3aed; color: white; }
+  .btn-purple:hover { background: #6d28d9; color: white; }
+  .btn-orange { background: #ea580c; color: white; }
+  .btn-orange:hover { background: #c2410c; color: white; }
+  .btn-teal { background: #0f766e; color: white; }
+  .btn-teal:hover { background: #0f6060; color: white; }
+  .stat-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .sum-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; text-align: center; }
+  .sum-card .num { font-size: 1.5rem; font-weight: 700; color: #1e3a8a; }
+  .sum-card .lbl { font-size: .8rem; color: #64748b; }
+</style>
+
+<div class="rap-header">
+  <h2>📊 Rapports et exports</h2>
+  <p>Générez et téléchargez des rapports complets sur toutes les activités de l'UFR.</p>
+</div>
+
+<!-- Résumé général -->
+<div class="stat-summary">
+  <div class="sum-card"><div class="num">{{ total_materiels }}</div><div class="lbl">Matériels</div></div>
+  <div class="sum-card"><div class="num">{{ total_demandes }}</div><div class="lbl">Demandes total</div></div>
+  <div class="sum-card"><div class="num">{{ total_etudiants }}</div><div class="lbl">Étudiants</div></div>
+  <div class="sum-card"><div class="num">{{ total_infractions }}</div><div class="lbl">Infractions</div></div>
+  <div class="sum-card"><div class="num">{{ total_categories }}</div><div class="lbl">Catégories</div></div>
+</div>
+
+<!-- Rapports Matériels -->
+<div class="section-title">📦 Rapports Matériels</div>
+<div class="rap-grid">
+  <div class="rap-card">
+    <div class="icon">📗</div>
+    <h5>Inventaire complet Excel</h5>
+    <p>Tous les matériels avec catégorie, numéro de série et état.</p>
+    <div class="count" style="color:#16a34a;">{{ total_materiels }}</div>
+    <a href="{% url 'export_excel' %}" class="btn-rap btn-green">📥 Télécharger Excel</a>
+  </div>
+  <div class="rap-card">
+    <div class="icon">📄</div>
+    <h5>Inventaire complet PDF</h5>
+    <p>Rapport PDF formaté avec mise en page professionnelle.</p>
+    <div class="count" style="color:#dc2626;">{{ total_materiels }}</div>
+    <a href="{% url 'export_pdf' %}" class="btn-rap btn-red">📄 Télécharger PDF</a>
+  </div>
+  <div class="rap-card">
+    <div class="icon">📊</div>
+    <h5>Matériels par catégorie</h5>
+    <p>Répartition des matériels selon les catégories de laboratoire.</p>
+    <div class="count" style="color:#1e3a8a;">{{ total_categories }}</div>
+    <a href="{% url 'export_excel_categories' %}" class="btn-rap btn-blue">📥 Télécharger Excel</a>
+  </div>
+</div>
+
+<!-- Rapports Emprunts -->
+<div class="section-title">📋 Rapports Emprunts</div>
+<div class="rap-grid">
+  <div class="rap-card">
+    <div class="icon">📋</div>
+    <h5>Toutes les demandes Excel</h5>
+    <p>Historique complet de toutes les demandes d'emprunt.</p>
+    <div class="count" style="color:#7c3aed;">{{ total_demandes }}</div>
+    <a href="{% url 'export_excel_demandes' %}" class="btn-rap btn-purple">📥 Télécharger Excel</a>
+  </div>
+  <div class="rap-card">
+    <div class="icon">⏳</div>
+    <h5>Demandes en attente</h5>
+    <p>Liste des demandes non encore traitées par l'administration.</p>
+    <div class="count" style="color:#d97706;">{{ demandes_attente }}</div>
+    <a href="{% url 'export_excel_demandes' %}?statut=en_attente" class="btn-rap btn-orange">📥 Télécharger Excel</a>
+  </div>
+  <div class="rap-card">
+    <div class="icon">✅</div>
+    <h5>Demandes approuvées</h5>
+    <p>Historique de toutes les demandes approuvées.</p>
+    <div class="count" style="color:#16a34a;">{{ demandes_approuvees }}</div>
+    <a href="{% url 'export_excel_demandes' %}?statut=approuvee" class="btn-rap btn-green">📥 Télécharger Excel</a>
+  </div>
+</div>
+
+<!-- Rapports Utilisateurs -->
+<div class="section-title">👥 Rapports Utilisateurs</div>
+<div class="rap-grid">
+  <div class="rap-card">
+    <div class="icon">🎓</div>
+    <h5>Liste des étudiants Excel</h5>
+    <p>Tous les étudiants inscrits avec leurs informations académiques.</p>
+    <div class="count" style="color:#0f766e;">{{ total_etudiants }}</div>
+    <a href="{% url 'export_excel_etudiants' %}" class="btn-rap btn-teal">📥 Télécharger Excel</a>
+  </div>
+  <div class="rap-card">
+    <div class="icon">⚠️</div>
+    <h5>Rapport infractions Excel</h5>
+    <p>Liste de toutes les infractions signalées avec détails.</p>
+    <div class="count" style="color:#dc2626;">{{ total_infractions }}</div>
+    <a href="{% url 'export_excel_infractions' %}" class="btn-rap btn-red">📥 Télécharger Excel</a>
+  </div>
+  <div class="rap-card">
+    <div class="icon">🚫</div>
+    <h5>Comptes bloqués</h5>
+    <p>Liste des étudiants dont le compte est actuellement bloqué.</p>
+    <div class="count" style="color:#dc2626;">{{ etudiants_bloques }}</div>
+    <a href="{% url 'export_excel_bloques' %}" class="btn-rap btn-red">📥 Télécharger Excel</a>
+  </div>
+</div>
+
+{% endblock %}

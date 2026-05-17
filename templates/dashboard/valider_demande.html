@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3>Traiter la demande #{{ demande.pk }}</h3>
+      <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+        Retour
+      </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white">
+        Informations de la demande
+      </div>
+      <div class="card-body">
+        <table class="table table-borderless">
+          <tr>
+            <td class="text-muted">Étudiant</td>
+            <td class="fw-bold">{{ demande.utilisateur.get_full_name }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Email</td>
+            <td>{{ demande.utilisateur.email }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Matériel</td>
+            <td class="fw-bold">{{ demande.lignes.first.materiel.nom }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Période</td>
+            <td>Du {{ demande.date_debut }} au {{ demande.date_fin }}</td>
+          </tr>
+          {% if demande.motif %}
+          <tr>
+            <td class="text-muted">Motif</td>
+            <td>{{ demande.motif }}</td>
+          </tr>
+          {% endif %}
+          {% if demande.emplacement %}
+          <tr>
+            <td class="text-muted">Lieu</td>
+            <td>{{ demande.emplacement.libelle }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td class="text-muted">Statut</td>
+            <td>
+              {% if demande.statut == 'en_attente' %}
+                <span class="badge bg-warning text-dark">En attente</span>
+              {% elif demande.statut == 'approuvee' %}
+                <span class="badge bg-success">Approuvée</span>
+              {% elif demande.statut == 'refusee' %}
+                <span class="badge bg-danger">Refusée</span>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    {% if demande.statut == 'en_attente' %}
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Décision</div>
+      <div class="card-body">
+        <form method="POST" class="mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="approuver">
+          <button type="submit" class="btn btn-success w-100 btn-lg">
+            ✅ Approuver la demande
+          </button>
+        </form>
+        <hr>
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="refuser">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Motif du refus</label>
+            <textarea name="motif_refus" class="form-control" rows="3"
+                      placeholder="Expliquez pourquoi vous refusez...">
+            </textarea>
+          </div>
+          <button type="submit" class="btn btn-danger w-100">
+            ❌ Refuser la demande
+          </button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      Cette demande a déjà été traitée.
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}
+<!-- Bouton signaler infraction -->
+<div class="mt-3">
+  <a href="{% url 'signaler_infraction' demande.pk %}"
+     class="btn btn-warning w-100">
+    ⚠️ Signaler une infraction
+  </a>
+</div>
+<!-- Bouton restituer si approuvée ou en cours -->
+{% if demande.statut == 'approuvee' or demande.statut == 'en_cours' %}
+<div class="mt-3">
+  <a href="{% url 'restituer_demande' demande.pk %}"
+     class="btn btn-success w-100">
+    📦 Marquer comme restitué
+  </a>
+</div>
+{% endif %}
+
+<!-- Bouton signaler infraction -->
+<div class="mt-2">
+  <a href="{% url 'signaler_infraction' demande.pk %}"
+     class="btn btn-warning w-100">
+    ⚠️ Signaler une infraction
+  </a>
+</div>

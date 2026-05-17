@@ -1,0 +1,82 @@
+detail_{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3>Demande #{{ demande.pk }}</h3>
+      <a href="{% url 'mes_demandes' %}" class="btn btn-outline-secondary">
+        Retour
+      </a>
+    </div>
+
+    <!-- Statut -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body text-center py-4">
+        {% if demande.statut == 'en_attente' %}
+          <span style="font-size:50px;">🟡</span>
+          <h4 class="mt-2">En attente de validation</h4>
+          <p class="text-muted">Votre demande est en cours de traitement</p>
+        {% elif demande.statut == 'approuvee' %}
+          <span style="font-size:50px;">🟢</span>
+          <h4 class="mt-2">Demande approuvée !</h4>
+          <p class="text-success">Venez récupérer le matériel</p>
+        {% elif demande.statut == 'refusee' %}
+          <span style="font-size:50px;">🔴</span>
+          <h4 class="mt-2">Demande refusée</h4>
+          <p class="text-danger">{{ demande.motif }}</p>
+        {% elif demande.statut == 'en_cours' %}
+          <span style="font-size:50px;">🔵</span>
+          <h4 class="mt-2">Matériel en cours d'utilisation</h4>
+        {% else %}
+          <span style="font-size:50px;">⚫</span>
+          <h4 class="mt-2">Matériel restitué</h4>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Détails -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Détails de la demande</div>
+      <div class="card-body">
+        <table class="table table-borderless">
+          <tr>
+            <td class="text-muted">Matériel</td>
+            <td class="fw-bold">
+              {{ demande.lignes.first.materiel.nom }}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Date début</td>
+            <td>{{ demande.date_debut }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Date fin</td>
+            <td>{{ demande.date_fin }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Soumis le</td>
+            <td>{{ demande.date_demande|date:"d/m/Y à H:i" }}</td>
+          </tr>
+          {% if demande.emplacement %}
+          <tr>
+            <td class="text-muted">Lieu</td>
+            <td>{{ demande.emplacement.libelle }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Coordonnées GPS</td>
+            <td>
+              {{ demande.emplacement.latitude }},
+              {{ demande.emplacement.longitude }}
+            </td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}demande.html

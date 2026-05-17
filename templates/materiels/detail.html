@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{% url 'catalogue' %}" class="btn btn-outline-secondary btn-sm">
+    ← Retour au catalogue
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Photo -->
+  <div class="col-md-5">
+    {% if materiel.photo %}
+      <img src="{{ materiel.photo.url }}"
+           class="img-fluid rounded shadow"
+           style="width:100%; height:350px; object-fit:cover;"
+           alt="{{ materiel.nom }}">
+    {% else %}
+      <div class="bg-light rounded d-flex align-items-center justify-content-center shadow"
+           style="height:350px;">
+        <span style="font-size:100px;">🔭</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Infos -->
+  <div class="col-md-7">
+    <h2 class="fw-bold mb-2">{{ materiel.nom }}</h2>
+
+    <p class="text-muted mb-1">📁 Catégorie : <strong>{{ materiel.categorie }}</strong></p>
+    <p class="text-muted mb-1">🔢 N° série : <strong>{{ materiel.numero_serie }}</strong></p>
+    <p class="text-muted mb-3">📅 Acquis le : <strong>{{ materiel.date_acquisition }}</strong></p>
+
+    {% if materiel.etat == 'disponible' %}
+      <span class="badge bg-success fs-6 mb-3">✅ Disponible</span>
+    {% elif materiel.etat == 'emprunte' %}
+      <span class="badge bg-danger fs-6 mb-3">❌ Emprunté</span>
+    {% else %}
+      <span class="badge bg-warning text-dark fs-6 mb-3">🔧 En maintenance</span>
+    {% endif %}
+
+    <hr>
+    <h5>Description</h5>
+    <p class="text-muted">{{ materiel.description }}</p>
+
+    <div class="mt-4">
+      {% if materiel.etat == 'disponible' %}
+        <a href="{% url 'faire_demande' materiel.pk %}"
+           class="btn btn-primary btn-lg w-100">
+          📋 Emprunter ce matériel
+        </a>
+      {% else %}
+        <button class="btn btn-secondary btn-lg w-100" disabled>
+          Non disponible actuellement
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

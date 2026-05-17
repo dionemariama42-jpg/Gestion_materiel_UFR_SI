@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">📋 Demande d'emprunt</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <span style="font-size:40px;">🔭</span>
+          <div>
+            <h5 class="mb-0">{{ materiel.nom }}</h5>
+            <p class="text-muted small mb-0">
+              {{ materiel.categorie }} — N° {{ materiel.numero_serie }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h6 class="mb-0">📅 Période d'emprunt</h6>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">{{ demande_form.date_debut.label }}</label>
+              {{ demande_form.date_debut }}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">{{ demande_form.date_fin.label }}</label>
+              {{ demande_form.date_fin }}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">{{ demande_form.motif.label }}</label>
+            {{ demande_form.motif }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h6 class="mb-0">📍 Lieu d'utilisation</h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">{{ emplacement_form.libelle.label }}</label>
+            {{ emplacement_form.libelle }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">{{ emplacement_form.adresse.label }}</label>
+            {{ emplacement_form.adresse }}
+          </div>
+
+          <label class="form-label fw-bold">
+            Rechercher un lieu
+          </label>
+          <div class="input-group mb-2">
+            <input type="text" id="search-input" class="form-control"
+                   placeholder="Rechercher un lieu dans le monde...">
+            <button type="button" class="btn btn-outline-primary"
+                    onclick="rechercherLieu()">
+              Rechercher
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-outline-success btn-sm mb-2"
+                  onclick="maLocalisation()">
+            Ma position actuelle
+          </button>
+
+          <label class="form-label fw-bold d-block">
+            Cliquez sur la carte pour indiquer l'emplacement
+          </label>
+          <div id="map" style="height:400px; border-radius:8px;
+               border:1px solid #dee2e6;" class="mb-2"></div>
+
+          {{ emplacement_form.latitude }}
+          {{ emplacement_form.longitude }}
+
+          <div id="coords-display" class="text-muted small mt-1">
+            Aucun point sélectionné — cliquez sur la carte
+          </div>
+        </div>
+      </div>
+
+      <!-- BOUTON SOUMETTRE -->
+      <button type="submit" class="btn btn-success w-100 btn-lg mb-4">
+        Soumettre la demande
+      </button>
+
+    </form>
+  </div>
+</div>
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  var map = L.map('map').setView([20, 0], 2);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  var marker = null;
+
+  function placerMarqueur(lat, lng, message) {
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lng]).addTo(map)
+              .bindPopup(message)
+              .openPopup();
+    document.getElementById('id_latitude').value  = lat.toFixed(6);
+    document.getElementById('id_longitude').value = lng.toFixed(6);
+    document.getElementById('coords-display').innerHTML =
+      'Position sélectionnée : <strong>' +
+      lat.toFixed(6) + ', ' + lng.toFixed(6) + '</strong>';
+  }
+
+  map.on('click', function(e) {
+    placerMarqueur(e.latlng.lat, e.latlng.lng, 'Emplacement sélectionné');
+  });
+
+  function maLocalisation() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          var lat = position.coords.latitude;
+          var lng = position.coords.longitude;
+          map.setView([lat, lng], 15);
+          placerMarqueur(lat, lng, 'Ma position actuelle');
+        },
+        function(error) {
+          alert("Impossible d'obtenir votre position.");
+        }
+      );
+    }
+  }
+
+  function rechercherLieu() {
+    var query = document.getElementById('search-input').value;
+    if (!query) return;
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+              encodeURIComponent(query);
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        if (data.length > 0) {
+          var lat = parseFloat(data[0].lat);
+          var lng = parseFloat(data[0].lon);
+          map.setView([lat, lng], 12);
+          placerMarqueur(lat, lng, data[0].display_name);
+        } else {
+          alert("Lieu non trouvé.");
+        }
+      });
+  }
+
+  document.getElementById('search-input').addEventListener('keypress',
+    function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        rechercherLieu();
+      }
+    }
+  );
+</script>
+
+{% endblock %}
